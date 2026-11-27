@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# NEOTERM.EXE: built only for targets/armv8a-neosymbian-eabi.json with a pinned nightly (build-std), like neoui/symbian.
+# GPL-3.0 because the app links Slint under GPL-3.0 (NeoSymbian decision 2026-11-06). The pins must match neoui's: one
+# e32 (it defines the global allocator) and one Slint in the ROM.
+[workspace]
+resolver = "3"
+members = ["term"]
+
+[workspace.dependencies]
+e32 = { git = "https://github.com/NeoSymbian/e32-rs", rev = "7d6ab96f8bc7a062f750dac3a0c9fe3e640cc359", features = ["critical-section"] }
+# NeoSymbian/neoui: the wire types, the app API and the kit build helper (@neoui/kit.slint), all at one rev
+neoui-proto = { git = "https://github.com/NeoSymbian/neoui", rev = "c2c95d5fd4785c37bd550b69ebf76383eb75969d" }
+neoapp = { git = "https://github.com/NeoSymbian/neoui", rev = "c2c95d5fd4785c37bd550b69ebf76383eb75969d" }
+neoui-kit = { git = "https://github.com/NeoSymbian/neoui", rev = "c2c95d5fd4785c37bd550b69ebf76383eb75969d" }
+slint = { version = "=1.18.1", default-features = false, features = ["compat-1-2", "unsafe-single-threaded", "libm", "renderer-software"] }
+neoui-term = { path = "../crates/neoui-term" }
+
+[profile.release]
+panic = "abort"
+opt-level = 3
+codegen-units = 1
+lto = true
+
+[profile.dev]
+panic = "abort"

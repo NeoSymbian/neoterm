@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+# Host: the console model (and its no_std build). ARM: the NEOTERM staticlib builds. neoui's virt-taps runs it on QEMU.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup component add rustfmt clippy && rustup target add thumbv7em-none-eabihf
+      - run: cargo fmt --all --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: cargo build -p neoui-term --target thumbv7em-none-eabihf
+  arm:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: symbian
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo fmt --all --check
+      - run: cargo arm --workspace
+      - run: cargo clippy-arm --workspace -- -D warnings
