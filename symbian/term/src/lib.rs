@@ -59,10 +59,16 @@ fn run() -> Result<(), i32> {
     let ui = TermApp::new().map_err(|_| -2)?;
     let dp = app.dp;
     ui.global::<Theme>().set_dp(dp);
+    // D7: the kit header follows the text size; the grid keeps its 12 dp (see the shortcut below)
+    if let Err(e) = app.watch_font_scale() {
+        dprintln!("term: no font size watch ({})", e);
+    }
+    neoapp::font_scale!(ui, app);
 
     // The grid from the surface: DejaVu Sans Mono advances 1233/2048 em; 12 dp text keeps the prototype's columns
     // (it had Ubuntu Mono's 0.5 em at 14.5 dp).
     // shortcut: assumed glyph advance; measure it when Slint exposes text metrics.
+    // shortcut: the grid ignores display.font_size (D7) since ESHELL can't be told of a resize; scale it with the reflow.
     let font_px = round(12.0 * dp);
     let (cell_w, cell_h) = (font_px * 1233.0 / 2048.0, round(font_px * 1.45));
     let pad = round(8.0 * dp);
@@ -176,6 +182,10 @@ fn run() -> Result<(), i32> {
                         con.close();
                         return Ok(());
                     }
+                }
+                Some(AppEvent::Settings { .. }) => {
+                    neoapp::font_scale!(ui, app);
+                    con.dirty = true;
                 }
                 Some(AppEvent::Keyboard { h }) => {
                     ui.set_kb_h(h as f32);
