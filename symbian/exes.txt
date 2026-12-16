@@ -1,2 +1,2 @@
 # For NeoSymbian/build rust/exes.txt: copy this line and target/armv8a-neosymbian-eabi/release/libneoterm.a into build/rust/.
-NEOTERM.EXE    0xE0002003  libneoterm.a
+NEOTERM.EXE    0xE0002003  libneoterm.a  caps=ProtServ,PowerMgmt npk=terminal
